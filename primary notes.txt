@@ -1,0 +1,110 @@
+1. Step 1 – Finalize research title, problem statement and objectives
+ 
+   Establish exactly what your research proposes to solve.
+2. Step 2 – Collect relevant research papers
+ 
+   Find approximately 15–20 relevant papers and prepare a literature comparison table.
+3. Step 3 – Establish research gap and novelty
+ 
+   Identify limitations in existing approaches and explain your proposed contribution.
+4. Step 4 – Rewrite abstract and introduction
+ 
+   Use formal academic language and a clear research narrative.
+5. Step 5 – Improve methodology and architecture
+ 
+   Explain Whisper, pyannote.audio, semantic segmentation, BM25, dense retrieval and question answering.
+6. Step 6 – Strengthen dataset and experimental design
+ 
+   Explain the AMI Meeting Corpus, evaluation metrics and experimental setup.
+7. Step 7 – Results, discussion and conclusion
+ 
+   Include genuine experimental results or clearly identify the work as a proposed framework.
+8. Step 8 – Final paper formatting and presentation
+ 
+   Prepare the complete IEEE-style paper and improve your PPT.
+
+
+
+
+RESEARCH PAPER
+---
+step 1
+
+Diarization-Guided Semantic Retrieval for Contextual Long-Audio Question Answering
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+references step 2
+
+[2]
+Y. Fujita, N. Kanda, S. Horiguchi, Y. Xue, K. Nagamatsu, and S. Watanabe, “End-to-end neural speaker diarization with self-attention,” in Proc. ASRU, 2019.
+
+[8]
+S. Horiguchi, Y. Fujita, S. Watanabe, Y. Xue, and P. Garcia, “End-to-end speaker diarization for an unknown number of speakers with encoder-decoder based attractors,” arXiv preprint arXiv:2005.09921, 2020.
+
+[9]
+K. Kinoshita, M. Delcroix, and N. Tawara, “Integrating end-to-end neural and clustering-based diarization: Getting the best of both worlds,” arXiv preprint arXiv:2010.13366, 2020.
+
+[10]
+M. Han, W. Kang, D. Zelenak, B. Raj, and S. Watanabe, “Leveraging self-supervised learning for speaker diarization,” in Proc. ICASSP, 2025.
+
+[12]
+S. J. Broughton and L. Samarakoon, “Pushing the limits of end-to-end diarization,” in Proc. Interspeech, 2025.
+
+[1] T. J. Park, N. Kanda, D. Dimitriadis, K. J. Han, S. Watanabe, and
+S. Narayanan, “A review of speaker diarization: Recent advances
+with deep learning,” Computer Speech & Language, vol. 72,
+p. 101317, 2022. [Online]. Available: https://www.sciencedirect.
+com/science/article/pii/S0885230821001121
+
+[35] J. S. Chung, J. Huh, A. Nagrani, T. Afouras, and A. Zisserman,
+“Spot the Conversation: Speaker Diarisation in the Wild,” in Proc.
+Interspeech 2020, 2020, pp. 299–303.
+
+[18] H. Bredin, “pyannote.audio 2.1 speaker diarization pipeline: principle, benchmark, and recipe,” in Proc. INTERSPEECH 2023,
+2023, pp. 1983–1987.
+
+[17] H. Bredin and A. Laurent, “End-to-end speaker segmentation for
+overlap-aware resegmentation,” in Proc. Interspeech 2021, 2021,
+pp. 3111–3115.
+
+[31]
+I. McCowan, J. Carletta, W. Kraaij, S. Ashby, S. Bourban, M. Flynn, M. Guillemot, T. Hain, J. Kadlec, V. Karaiskos, M. Kronenthal, G. Lathoud, M. Lincoln, A. Lisowska, W. Post, D. Reidsma, and P. Wellner, “The AMI meeting corpus,” in Proc. International Conference on Methods and Techniques in Behavioral Research, 2005.
+
+
+Abstract
+
+The increasing availability of long-form spoken content has created a need for intelligent methods that can efficiently identify and utilize relevant information from audio sources.This paper proposes a speaker-aware adaptive semantic retrieval framework for question answering over long audio. The framework uses Whisper for automatic speech recognition and speaker diarization to generate time-aligned transcripts with speaker identities. The transcript is divided into semantically coherent chunks using semantic similarity, speaker transitions, temporal information, and chunk-length constraints. BM25 and dense vector retrieval are combined to identify relevant chunks, followed by cross-encoder reranking and context compression. A question-answering model generates answers with supporting speaker identities and timestamps. The framework is evaluated using DER, Recall@K, MRR, Exact Match, F1-score, and inference latency, with ablation experiments analyzing segmentation and retrieval strategies.
+
+
+Problem statement
+Long audio recordings such as lectures, meetings, interviews, podcasts, and discussions contain information distributed across different parts of the recording. Directly processing the entire transcript for question answering is computationally expensive and may introduce irrelevant context. Conventional fixed-size segmentation can also split related information across chunks or combine unrelated information. Therefore, an efficient method is required to identify semantically coherent segments and retrieve only the most relevant information for a given question.
+
+
+my first proposal:
+the meeting audio is provided as the input to the system. Whisper performs automatic speech recognition (ASR) and converts the spoken content into text. In parallel, pyannote.audio performs speaker diarization to determine who spoke when. The ASR output and diarization results are then combined using timestamps to create a time-aligned speaker transcript.
+The generated transcript undergoes text preprocessing, including sentence segmentation, tokenization, text cleaning, stop-word removal, and normalization. The processed sentences are then passed to the BERT + BiLSTM neural segmentation model, which identifies meaningful semantic boundaries. Instead of creating only fixed-size chunks, the system forms speaker-aware semantic chunks containing the text, speaker identity, timestamp, and topic-related information.
+For retrieval, the chunks are indexed using two complementary approaches: BM25 for keyword-based lexical matching and dense vector retrieval for semantic similarity. The results are combined to obtain the top-K relevant chunks for a user's question. Context compression then removes redundant or less relevant information from the retrieved chunks, reducing the amount of context supplied to the QA model.
+Finally, an extractive question-answering model such as BERT, DistilBERT, or RoBERTa processes the question and compressed context to identify the answer span. The final output contains the answer, speaker identity, timestamp, and supporting transcript evidence, allowing the user to trace the answer back to the original meeting audio.
+Speaker diarization and semantic segmentation are combined to create speaker-aware semantic chunks. Diarization determines who spoke and when, while semantic segmentation determines where meaningful content boundaries occur. For example, several consecutive statements from different speakers discussing the same topic can remain within one semantic chunk, while a clear change from product design to manufacturing cost can initiate a new chunk. These structured chunks are subsequently used by the hybrid retrieval module (BM25 + dense retrieval) to identify relevant evidence for question answering.

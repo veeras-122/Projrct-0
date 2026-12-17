@@ -108,3 +108,150 @@ The generated transcript undergoes text preprocessing, including sentence segmen
 For retrieval, the chunks are indexed using two complementary approaches: BM25 for keyword-based lexical matching and dense vector retrieval for semantic similarity. The results are combined to obtain the top-K relevant chunks for a user's question. Context compression then removes redundant or less relevant information from the retrieved chunks, reducing the amount of context supplied to the QA model.
 Finally, an extractive question-answering model such as BERT, DistilBERT, or RoBERTa processes the question and compressed context to identify the answer span. The final output contains the answer, speaker identity, timestamp, and supporting transcript evidence, allowing the user to trace the answer back to the original meeting audio.
 Speaker diarization and semantic segmentation are combined to create speaker-aware semantic chunks. Diarization determines who spoke and when, while semantic segmentation determines where meaningful content boundaries occur. For example, several consecutive statements from different speakers discussing the same topic can remain within one semantic chunk, while a clear change from product design to manufacturing cost can initiate a new chunk. These structured chunks are subsequently used by the hybrid retrieval module (BM25 + dense retrieval) to identify relevant evidence for question answering.
+
+
+# Project Title
+Speaker-Aware Adaptive Semantic Retrieval for Question Answering over Long Audio
+
+## Project Objective
+Develop an end-to-end long-audio question-answering system using the AMI Meeting Corpus. The system should convert multi-speaker audio into text, identify speakers, divide the transcript into meaningful semantic chunks, retrieve relevant information, and answer user questions with supporting speaker identities and timestamps.
+
+## 1. Dataset
+Use the AMI Meeting Corpus as the primary dataset.
+- Accept MP3 and WAV audio recordings.
+- Support multi-speaker meeting conversations.
+- Use available AMI transcripts and annotations as ground truth for evaluation.
+- Allow users to upload their own audio files.
+
+## 2. Automatic Speech Recognition
+Use OpenAI Whisper for speech-to-text conversion.
+- Convert audio into readable text.
+- Preserve word or segment timestamps wherever available.
+- Store the transcript in a structured format.
+- Calculate Word Error Rate (WER) when reference transcripts are available.
+
+## 3. Speaker Diarization
+Use pyannote.audio for speaker diarization.
+- Detect different speakers in the audio.
+- Assign speaker labels such as SPEAKER_00, SPEAKER_01, etc.
+- Identify the start and end timestamps of each speaker segment.
+- Align diarization segments with Whisper transcription segments.
+- Generate a time-aligned transcript containing text, speaker ID, start time, and end time.
+- Handle overlapping speech where possible.
+
+## 4. Text Preprocessing
+Preprocess the generated transcript using Python and NLP techniques.
+- Sentence segmentation.
+- Tokenization.
+- Text normalization.
+- Removal of unnecessary symbols and noise.
+- Preserve meaningful words and speaker information.
+- Maintain timestamps and sentence-to-speaker alignment.
+
+## 5. Adaptive Semantic Segmentation
+Implement a neural semantic segmentation model using BERT and BiLSTM.
+- Use BERT to generate contextual sentence embeddings.
+- Pass the sentence embeddings through a BiLSTM network.
+- Predict semantic boundary probabilities between consecutive sentences.
+- Consider semantic similarity, speaker transitions, pauses, and chunk-length constraints.
+- Combine these signals to identify meaningful segmentation boundaries.
+- Create multiple semantically coherent chunks rather than only two segments.
+- Avoid creating a new chunk for every speaker change when the topic remains the same.
+
+Each generated chunk must contain:
+- Chunk ID.
+- Start timestamp.
+- End timestamp.
+- Speaker identities.
+- Transcript text.
+- Semantic/topic information where available.
+
+## 6. Speaker-Aware Chunk Generation
+Integrate speaker diarization with semantic segmentation.
+Generate structured chunks that preserve:
+- Conversational context.
+- Speaker identities.
+- Temporal information.
+- Semantic relationships.
+
+## 7. Hybrid Retrieval
+Implement hybrid retrieval using:
+- BM25 for keyword-based retrieval.
+- Sentence-BERT embeddings for semantic retrieval.
+- FAISS for efficient dense vector similarity search.
+
+Process the user's question and retrieve relevant chunks using both retrieval methods. Combine their rankings using a configurable weighted score or Reciprocal Rank Fusion (RRF). Return the top-K relevant chunks.
+
+Do not include cross-encoder reranking.
+
+## 8. Context Compression
+Implement extractive context compression.
+- Remove redundant sentences.
+- Identify sentences relevant to the user's question.
+- Preserve important speaker identities and timestamps.
+- Retain supporting evidence.
+- Reduce the amount of context passed to the QA model.
+
+Do not use generative LLMs.
+
+## 9. Question Answering
+Use an extractive question-answering model such as:
+- BERT.
+- DistilBERT.
+- RoBERTa.
+
+Pass the user question and compressed retrieved context to the QA model.
+Extract the most relevant answer span from the transcript.
+Map the answer back to its original speaker and timestamp.
+
+## 10. Final Output
+For every user question, display:
+1. Generated answer.
+2. Speaker identity.
+3. Relevant timestamp.
+4. Supporting transcript evidence.
+5. Retrieved semantic chunk.
+
+Provide a simple interactive interface where users can upload an audio file, process it, enter a question, and receive the answer.
+
+## 11. Evaluation Metrics
+Implement the following evaluation metrics:
+
+Question Answering:
+- Exact Match (EM).
+- F1-Score.
+
+Efficiency:
+- Inference Latency.
+- Context Size / Token Count.
+
+Also calculate WER, DER, Recall@K, and MRR as supplementary pipeline evaluation metrics where ground-truth annotations are available.
+
+## 12. Experimental Analysis
+Compare:
+- Fixed-size segmentation versus semantic segmentation.
+- Semantic segmentation versus speaker-aware adaptive segmentation.
+- BM25 versus dense retrieval versus hybrid retrieval.
+- QA performance with and without context compression.
+
+Include an ablation study to understand the contribution of each module.
+
+## 13. Implementation Requirements
+- Generate complete Google Colab notebook code.
+- Use Python and PyTorch.
+- Use GPU acceleration when available.
+- Divide implementation into clearly numbered cells.
+- Include installation commands, imports, configuration, dataset loading, model implementation, training, testing, and evaluation.
+- Save trained models and generated transcripts.
+- Include error handling and progress indicators.
+- Provide visualizations of segmentation boundaries, speaker turns, and evaluation results.
+- Avoid placeholder implementations and fabricated evaluation scores.
+- Make the notebook executable step by step.
+- Clearly distinguish implemented, trained, and pretrained components.
+
+Important restrictions:
+- Do not use generative LLMs.
+- Do not include audio preprocessing as a separate architecture module.
+- Do not include cross-encoder reranking.
+- Preserve speaker identities and timestamps throughout the pipeline.
+- Do not claim that a model is trained unless an actual training procedure has been executed.
